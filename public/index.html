@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đường Đua Tri Thức – Thử Thách Đảo Kỳ Quái</title>
+<meta name="description" content="Trò chơi đua vượt chướng ngại vật giáo dục: trả lời đúng để mở cổng tri thức, vượt qua những hòn đảo bay kỳ quái.">
+<link rel="icon" href="/img/icon.svg">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/game.css">
+<link rel="stylesheet" href="/css/race.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+<style>
+  .hero-bg { position: fixed; inset: 0; z-index: -1; }
+  .landing { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 20px 16px 40px; gap: 18px; position: relative; z-index: 2; }
+  .landing .logo { margin-bottom: auto; margin-top: 4vh; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 330px)); gap: 16px; }
+  @media (max-width: 700px) { .cards { grid-template-columns: 1fr; } }
+  .cards .panel { text-align: center; }
+  .join-line { display: flex; gap: 8px; }
+  .join-line input { text-align: center; font: 800 1.6rem var(--title); letter-spacing: 6px; }
+</style>
+</head>
+<body>
+<div class="hero-bg stage" id="bg"></div>
+<div class="landing">
+  <div class="logo race-logo"><span class="l1">ĐƯỜNG ĐUA TRI THỨC</span><span class="l2">THỬ THÁCH ĐẢO KỲ QUÁI</span></div>
+  <div class="cards">
+    <div class="panel fancy stack"><h2>Học sinh</h2><p class="muted">Nhập mã phòng 6 chữ số do giáo viên cung cấp – không cần tài khoản.</p>
+      <form class="join-line" id="jf"><input class="input" id="jc" inputmode="numeric" maxlength="6" placeholder="000000"><button class="btn gold">Vào</button></form></div>
+    <div class="panel fancy stack"><h2>Giáo viên</h2><p class="muted">Soạn câu hỏi 12 dạng, chọn vòng đua, trình chiếu đường đua trực tiếp và xem báo cáo.</p>
+      <a class="btn green lg" href="/giao-vien">Đăng nhập / Đăng ký</a></div>
+  </div>
+</div>
+<script type="module">
+  document.getElementById('jf').onsubmit = (e) => { e.preventDefault(); const c = document.getElementById('jc').value.replace(/\D/g, ''); location.href = '/play' + (c ? '?code=' + c : ''); };
+  try {
+    const { RaceScene } = await import('/js/game3d/raceScene.js');
+    const C = await import('/js/shared/course.mjs');
+    const sc = new RaceScene(document.getElementById('bg'), { quality: innerWidth < 700 ? 'low' : 'medium', host: true });
+    const course = C.buildCourse('hammer', 2, 11); sc.setCourse(course);
+    const looks = [[0, 'tee', 'tuft', 'cap'], [4, 'dress', 'pony', 'flower'], [2, 'overall', 'curly', 'conical'], [6, 'cape', 'spiky', 'wizard'], [9, 'hoodie', 'bob', 'bunny'], [1, 'suit', 'tuft', 'helmet']];
+    sc.setRoster(looks.map((l, i) => ({ id: i + 1, name: '', look: { color: l[0], outfit: l[1], hair: l[2], hat: l[3], acc: 'none', outfitColor: (i * 3) % 12 } })));
+    const bots = looks.map((_, i) => { const sp = C.spawnPoint(course, 0, i * 5); return { ch: C.newChar(sp.x, sp.y, sp.z), mem: {} }; });
+    const t0 = performance.now(); let last = t0, acc = 0, sendT = 0;
+    const loop = () => {
+      requestAnimationFrame(loop); const now = performance.now(); const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
+      const w = { course, t, dt: 1 / 30, events: [], ctx: { gateOpen: new Set([0, 1]), secretOpen: new Set(), broken: new Set(), safe: new Set(), hint: new Set() } };
+      acc += dt; while (acc > 1 / 30) { acc -= 1 / 30; for (const b of bots) { const r = C.stepChar(b.ch, C.autoPilot(b.ch, course, w, b.mem), 1 / 30, w, {}); if (r.fell || b.ch.z > course.finish.lineZ + 2) { const sp = C.spawnPoint(course, 0, Math.floor(Math.random() * 30)); Object.assign(b.ch, C.newChar(sp.x, sp.y, sp.z)); b.mem = {}; } } }
+      sendT += dt; if (sendT > 0.1) { sendT = 0; sc.pushPos(Date.now(), bots.map((b, i) => [i + 1, b.ch.x, b.ch.y, b.ch.z, b.ch.yaw, b.ch.grounded ? (Math.hypot(b.ch.vx, b.ch.vz) > 1 ? 1 : 0) : 2, 0])); }
+      const lead = bots.reduce((a, b) => (b.ch.z > a ? b.ch.z : a), 0);
+      sc.update({ dt, serverNow: Date.now(), t, st: { ...w.ctx, taken: new Set(), events: [] }, local: null, cam: { mode: 'leaders', z: lead - 2, x: 0 }, hideTags: true });
+    };
+    loop();
+  } catch (e) { console.warn(e); }
+</script>
+</body>
+</html>

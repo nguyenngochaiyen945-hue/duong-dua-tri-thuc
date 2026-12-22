@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Màn hình trình chiếu – Đường Đua Tri Thức</title>
+<link rel="icon" href="/img/icon.svg">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/game.css">
+<link rel="stylesheet" href="/css/race.css">
+<link rel="stylesheet" href="/css/host.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+</head>
+<body class="host">
+<div id="stage" class="stage"></div>
+
+<div class="host-top">
+  <div class="chip-stat" title="Mã phòng"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3z" fill="currentColor"/></svg>Mã <b id="tCode">------</b></div>
+  <div class="chip-stat" title="Học sinh đang kết nối"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" fill="currentColor"/><path d="M1 21a8 8 0 0 1 16 0z" fill="currentColor"/></svg><b id="tPlayers">0</b> học sinh</div>
+  <div class="chip-stat hidden" id="tAnsweredBox"><svg class="ico" viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" fill="currentColor"/></svg>Đã trả lời <b id="tAnswered">0</b></div>
+  <div class="chip-stat hidden" id="tArrivedBox"><svg class="ico" viewBox="0 0 24 24"><path d="M5 3v18M6 4h12l-3 4 3 4H6z" fill="currentColor"/></svg>Đã tới trạm <b id="tArrived">0</b></div>
+  <div class="chip-stat hidden" id="tTimerBox"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M9 2h6" stroke="currentColor" stroke-width="2" fill="none"/></svg><b id="tTimer">0</b></div>
+  <div class="grow"></div>
+  <div class="chip-stat stage-steps" id="tSteps"></div>
+</div>
+
+<div id="lobby" class="lobby hidden">
+  <div class="panel fancy qrbox">
+    <h2>Quét mã để tham gia</h2>
+    <img id="qrImg" alt="Mã QR tham gia" title="Bấm để phóng to">
+    <div class="small" style="margin:8px 0 2px">hoặc vào <b id="joinHost"></b> và nhập mã</div>
+    <div class="code" id="bigCode">------</div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn sm ghost" id="copyLink">Sao chép link</button>
+      <button class="btn sm ghost" id="zoomQr">Phóng to QR</button>
+    </div>
+  </div>
+  <div class="lobby-right">
+    <div class="panel lobby-title">
+      <div class="logo race-logo"><span class="l1" style="font-size:2.4rem">ĐƯỜNG ĐUA TRI THỨC</span><span class="l2" style="font-size:1rem">THỬ THÁCH ĐẢO KỲ QUÁI</span></div>
+      <div id="setTitle" style="margin-top:6px;font-weight:800"></div>
+      <div class="small" id="modeText"></div>
+      <div class="round-chips" id="roundChips"></div>
+    </div>
+    <div>
+      <div class="row" style="margin-bottom:8px" id="teamTools"></div>
+      <div class="plist" id="plist"></div>
+    </div>
+  </div>
+</div>
+
+<div id="qpanel" class="qpanel panel fancy hidden"></div>
+<div id="sideBoard" class="side-board panel hidden"></div>
+<div id="center" class="center-card panel fancy hidden"></div>
+<div id="bigBanner" class="banner-box"></div>
+<div class="host-track hidden" id="hTrack"><div class="pt-line"></div><div class="pt-marks" id="hMarks"></div><div class="pt-dots" id="hDots"></div></div>
+<div class="cam-switch hidden" id="camSwitch">
+  <button data-cam="leaders" class="on">Nhóm dẫn đầu</button><button data-cam="overview">Toàn cảnh</button><button data-cam="last">Nhóm phía sau</button>
+</div>
+
+<div class="host-controls" id="controls"></div>
+<script type="module" src="/js/host.js"></script>
+</body>
+</html>

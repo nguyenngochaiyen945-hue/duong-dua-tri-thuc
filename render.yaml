@@ -1,0 +1,22 @@
+# Cấu hình triển khai trên Render (render.com) – gói miễn phí.
+# Lưu ý: gói miễn phí không có ổ đĩa bền vững, dữ liệu (tài khoản, câu hỏi, báo cáo) có thể mất khi máy chủ khởi động lại.
+# Để lưu lâu dài cho lớp học thật: đổi plan thành starter, thêm đoạn disk bên dưới và biến DATA_DIR=/var/data.
+#    disk:
+#      name: du-lieu
+#      mountPath: /var/data
+#      sizeGB: 1
+services:
+  - type: web
+    name: duong-dua-tri-thuc
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TOKEN_SECRET
+        generateValue: true
